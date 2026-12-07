@@ -16,7 +16,7 @@ static int checks;
     } while(0)
 
 int main(void) {
-    const uint32_t expected[] = {115200, 19200, 9600, 384000};
+    const uint32_t expected[] = {9600, 115200, 19200, 384000};
     CHECK(uhf_probe_rate_count() == 4);
     CHECK(UHF_PROBE_PASSES >= 2);
     CHECK(UHF_PROBE_SETTLE_MS >= 800);

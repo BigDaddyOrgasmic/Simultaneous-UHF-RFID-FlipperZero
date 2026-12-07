@@ -6,7 +6,7 @@
 #define UHF_PROBE_SETTLE_MS 1000
 
 /* Keep probing past the boot settle until this budget is spent. */
-#define UHF_PROBE_TIMEOUT_MS 6000
+#define UHF_PROBE_TIMEOUT_MS 3000
 #define UHF_RESPONSE_TIMEOUT_MS 200
 #define UHF_PROBE_PASSES 3
 

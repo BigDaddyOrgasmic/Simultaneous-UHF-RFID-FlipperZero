@@ -1,6 +1,6 @@
 #include "uhf_probe.h"
 
-static const uint32_t probe_rates[] = {115200, 19200, 9600, 384000};
+static const uint32_t probe_rates[] = {9600, 115200, 19200, 384000};
 #define PROBE_RATE_COUNT (sizeof(probe_rates) / sizeof(probe_rates[0]))
 
 size_t uhf_probe_rate_count(void) {
