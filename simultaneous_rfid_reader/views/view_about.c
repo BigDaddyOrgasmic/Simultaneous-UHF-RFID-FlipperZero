@@ -81,7 +81,7 @@ static void about_render_info(UHFReaderApp* App) {
         "1 check TX/RX crossover\n"
         "2 pin 1 to pin 8 = about 5V\n"
         "3 then the module VCC pads\n"
-        "4 try baud 9600 or 19200\n\n"
+        "4 baud is auto-detected\n\n"
         "Upstream: haffnerriley, M6E/M7E\n"
         "guide and app. YRM100 code by frux-c.");
     widget_add_button_element(widget, GuiButtonTypeLeft, "Wiring", about_button, App);

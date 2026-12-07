@@ -11,6 +11,7 @@ Scope: the app as of upstream `1dfefed`, plus this fork. Severity: P1 crash, P2 
 | P1 | `view_config.c` `view_config_alloc` | baud default index 2 is 384000, outside the module range | fixed to 115200 |
 | P1 | `view_config.c` `uhf_reader_setting_3_change` | `uart_helper_send` into a freed helper for YRM100 | fixed |
 | P1 | `view_config.c` region default | USA transmits outside the Thai band | fixed to CN1 |
+| P1 | `views/view_config.c` `yrm100_apply_settings` | no baud detection; a module left at 9600 or 19200 was unreachable | fixed, probes 115200/19200/9600 on connect |
 | P2 | `helpers/yrm100x_module.c` `setup_and_send_rx` | length 1 or 2 underflows `length - 3` | fixed by parser |
 | P2 | `helpers/yrm100x_buffer.c` `uhf_buffer_alloc` | `closed` uninitialized | fixed |
 | P2 | `views/view_read.c` `convert_to_hex_string` | no NUL, and a literal returned to `free()` | fixed |

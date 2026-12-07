@@ -78,6 +78,7 @@ bool m100_set_freq_hopping(M100Module* module, bool hopping);
 bool m100_set_power(M100Module* module, uint8_t* power);
 
 void m100_apply_defaults(M100Module* module);
+bool m100_detect_baudrate(M100Module* module);
 
 // gen2 cmds
 M100ResponseType m100_single_poll(M100Module* module, UHFTag* uhf_tag);

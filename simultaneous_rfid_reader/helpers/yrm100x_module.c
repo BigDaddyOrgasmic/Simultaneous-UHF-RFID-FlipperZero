@@ -114,6 +114,35 @@ char* _m100_info_helper(M100Module* module, char** info) {
     return fresh;
 }
 
+static bool m100_probe_baudrate(M100Module* module, uint32_t baudrate) {
+    uhf_uart_set_baudrate(module->uart, baudrate);
+    uhf_buffer_reset(module->uart->buffer);
+    uhf_uart_send_wait(module->uart, (uint8_t*)&CMD_SW_VERSION.cmd[0], CMD_SW_VERSION.length);
+    for(uint8_t i = 0; i < 100; i++) {
+        if(uhf_is_buffer_closed(module->uart->buffer)) {
+            const uint8_t* payload = NULL;
+            size_t payload_len = 0;
+            bool valid = uhf_frame_payload(
+                uhf_buffer_get_data(module->uart->buffer),
+                uhf_buffer_get_size(module->uart->buffer),
+                &payload,
+                &payload_len);
+            return valid && payload_len > 0;
+        }
+        furi_delay_ms(1);
+    }
+    return false;
+}
+
+bool m100_detect_baudrate(M100Module* module) {
+    static const uint32_t rates[] = {115200, 19200, 9600};
+    for(size_t i = 0; i < COUNT_OF(rates); i++) {
+        if(m100_probe_baudrate(module, rates[i])) return true;
+    }
+    uhf_uart_set_baudrate(module->uart, DEFAULT_BAUDRATE);
+    return false;
+}
+
 char* m100_get_hardware_version(M100Module* module) {
     setup_and_send_rx(module, (uint8_t*)&CMD_HW_VERSION.cmd[0], CMD_HW_VERSION.length);
     return _m100_info_helper(module, &module->info->hw_version);

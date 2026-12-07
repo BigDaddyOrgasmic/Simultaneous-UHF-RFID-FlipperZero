@@ -260,6 +260,7 @@ uint32_t uhf_reader_navigation_configure_callback(void* context) {
 static void yrm100_apply_settings(UHFReaderApp* App) {
     if(App->YRM100XWorker == NULL) return;
     uint16_t power = (uint16_t)atoi(furi_string_get_cstr(App->Setting2PowerStr));
+    m100_detect_baudrate(App->YRM100XWorker->module);
     m100_set_baudrate(App->YRM100XWorker->module, App->UHFBaudRate);
     m100_set_working_region(App->YRM100XWorker->module, WORKING_REGIONS[App->SettingRegionIndex]);
     m100_set_transmitting_power(App->YRM100XWorker->module, power);
