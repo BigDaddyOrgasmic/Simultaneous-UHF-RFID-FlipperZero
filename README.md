@@ -1,4 +1,14 @@
 # Flipper Zero UHF RFID App v1.1.2
+
+> **Fork.** Personal fork of [haffnerriley/Simultaneous-UHF-RFID-FlipperZero](https://github.com/haffnerriley/Simultaneous-UHF-RFID-FlipperZero).
+> The YRM100 is now the default module with 115200 baud, CN1 and 12 dBm applied on connect.
+> Empty and truncated module replies no longer crash the app, and the wiring is on About.
+> No upstream PR is open.
+>
+> **YRM100 wiring:** GPIO 13 TX to RXD, GPIO 14 RX to TXD, GND to GND, pin 1 5V to VCC.
+> Pin 9 3V3 only if the module 3V3 lead reads about 0 V. Strap EN to VCC if present.
+> Power off while wiring. 3V3 is not a second VCC.
+
 Now available on the official Flipper Zero [app catalog](https://github.com/flipperdevices/flipper-application-catalog)!
 
 ## Please Read This!
