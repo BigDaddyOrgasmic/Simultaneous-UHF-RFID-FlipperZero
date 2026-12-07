@@ -42,7 +42,9 @@ static void about_render_wiring(UHFReaderApp* App) {
     widget_add_line_element(widget, 36, 29, 31, 32);
     widget_add_line_element(widget, 36, 35, 31, 32);
     widget_add_string_element(
-        widget, 1, 52, AlignLeft, AlignTop, FontKeyboard, "pin 9 3V3 only if 0V");
+        widget, 1, 50, AlignLeft, AlignTop, FontKeyboard, "9 3V3 -> EN 2");
+    widget_add_string_element(
+        widget, 1, 57, AlignLeft, AlignTop, FontKeyboard, "3V3 enables");
     widget_add_button_element(
         widget, GuiButtonTypeRight, "Details", about_button, App);
 }
@@ -51,25 +53,27 @@ static void about_render_info(UHFReaderApp* App) {
     Widget* widget = App->WidgetAboutInfo;
     widget_reset(widget);
     widget_add_string_element(
-        widget, 64, 1, AlignCenter, AlignTop, FontKeyboard, "[YRM100] UHF RFID, fork 1.1.3");
+        widget, 64, 1, AlignCenter, AlignTop, FontKeyboard, "[YRM100] UHF RFID, fork 1.1.4");
     widget_add_text_scroll_element(
         widget,
         0,
         12,
         128,
         38,
-        "\e*Flipper        Module\n"
-        "GPIO 13 TX  -> RXD\n"
-        "GPIO 14 RX  <- TXD\n"
-        "GND 8/11/18 -> GND\n"
-        "pin 1  5V   -> VCC\n"
-        "pin 9  3V3  -> 3V3 only\n"
-        "               if it reads 0V\n"
-        "No EN pad on the Flipper.\n"
-        "Strap EN to VCC if the\n"
-        "module has one.\n"
-        "3V3 is not a second VCC.\n"
-        "5V needs the USB cable in.\n\n"
+        "\e*Flipper        Module pin\n"
+        "GPIO 9  3V3 -> EN   2\n"
+        "GPIO 13 TX  -> RXD  3\n"
+        "GPIO 14 RX  <- TXD  4\n"
+        "GND 8/11/18 -> GND  1\n"
+        "pin 1  5V   -> VCC  5\n"
+        "EN must be over 1.5V.\n"
+        "10k from EN to 3V3 is a\n"
+        "safe pull-up.\n"
+        "3V3 is not VCC. 5V powers.\n"
+        "The app switches OTG on.\n"
+        "5V can also come from an\n"
+        "external USB supply, GND\n"
+        "common. Never 5V on I/O.\n\n"
         "DEFAULTS applied every start:\n"
         "115200, CN1, 12 dBm,\n"
         "antenna internal.\n"
@@ -78,9 +82,12 @@ static void about_render_info(UHFReaderApp* App) {
         "12 dBm is enough in hand.\n"
         "20 dBm and 5V only to reach.\n\n"
         "No module found?\n"
-        "1 check TX/RX crossover\n"
-        "2 pin 1 to pin 8 = about 5V\n"
-        "3 then the module VCC pads\n"
+        "1 meter pads: GND 0V, VCC 5V,\n"
+        "  EN over 1.5V\n"
+        "2 TX 13 -> module RXD, and\n"
+        "  RX 14 <- module TXD\n"
+        "3 use the stock harness and\n"
+        "  the PIN1->5 marking\n"
         "4 baud is auto-detected\n\n"
         "Upstream: haffnerriley, M6E/M7E\n"
         "guide and app. YRM100 code by frux-c.");
