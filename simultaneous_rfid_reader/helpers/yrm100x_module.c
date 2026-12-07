@@ -20,10 +20,12 @@ static M100ResponseType setup_and_send_rx(M100Module* module, uint8_t* cmd, size
     uhf_buffer_reset(buffer);
     // send cmd
     uhf_uart_send_wait(uart, cmd, cmd_length);
-    // wait for response by polling
-    while(!uhf_is_buffer_closed(buffer) && !uhf_uart_tick(uart)) {
+    // wait for a full response; the old tick loop expired in well under a millisecond
+    uint32_t started = furi_get_tick();
+    while(!uhf_is_buffer_closed(buffer) &&
+          furi_get_tick() - started < UHF_RESPONSE_TIMEOUT_MS) {
+        furi_delay_ms(1);
     }
-    // reset tick
     uhf_uart_tick_reset(uart);
     // Validation checks
     uint8_t* data = uhf_buffer_get_data(buffer);

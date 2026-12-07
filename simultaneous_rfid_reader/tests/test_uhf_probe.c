@@ -21,6 +21,7 @@ int main(void) {
     CHECK(UHF_PROBE_PASSES >= 2);
     CHECK(UHF_PROBE_SETTLE_MS >= 800);
     CHECK(UHF_PROBE_TIMEOUT_MS >= 3000);
+    CHECK(UHF_RESPONSE_TIMEOUT_MS >= 100);
     for(size_t i = 0; i < uhf_probe_rate_count(); i++) {
         CHECK(uhf_probe_rate_at(0, i) == expected[i]);
         CHECK(uhf_probe_rate_at(1, i) == expected[i]);
