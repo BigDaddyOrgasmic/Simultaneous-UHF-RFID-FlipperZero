@@ -20,3 +20,12 @@ Scope: the app as of upstream `1dfefed`, plus this fork. Severity: P1 crash, P2 
 | P3 | `views/view_about.c` | old About was prose only, no wiring | now wiring page plus details |
 | P3 | `helpers/yrm100x_worker.c` `read_bank_till_max_length` | no retry budget on repeated empty replies | left, tag is selected before the loop |
 | P3 | `helpers/yrm100x_module.c` | checksum is validated, CRC of the info frame is not | left, info frames have no CRC |
+
+## Device checks
+
+2026-12-07, commit c0059ff:
+
+- Installed to `/ext/apps/UHF/simultaneous_rfid_reader.fap`; `loader info` 8 s later: `Application "Simultaneous UHF RFID Reader" is running`.
+- Card copy md5 `7d3317a5787a56f22575fb5374f61c38`, size 82300, identical to the host build.
+- Pending operator confirmation: Configure shows YRM100 / 115200 / China 900 / 12, About opens the diagram page and Details, no crash on the YRM path with the harness unplugged.
+- Tag read pending, no UHF tag on hand.
