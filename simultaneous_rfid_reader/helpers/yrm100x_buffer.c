@@ -18,6 +18,7 @@ Buffer* uhf_buffer_alloc(size_t initial_capacity) {
     buf->capacity = initial_capacity;
     buf->head = 0;
     buf->tail = 0;
+    buf->closed = false;
     return buf;
 }
 

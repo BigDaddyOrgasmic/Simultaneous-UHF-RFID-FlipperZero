@@ -11,20 +11,16 @@
  * @return     char* - the string representation of the hexadecimal array.
 */
 char* convert_to_hex_string(uint8_t* array, size_t length) {
-    if(array == NULL || length == 0) {
-        return " ";
-    }
     FuriString* temp_str = furi_string_alloc();
-
-    for(size_t i = 0; i < length; i++) {
-        furi_string_cat_printf(temp_str, "%02X ", array[i]);
+    if(array != NULL) {
+        for(size_t i = 0; i < length; i++) {
+            furi_string_cat_printf(temp_str, "%02X ", array[i]);
+        }
     }
-    const char* furi_str = furi_string_get_cstr(temp_str);
-
-    size_t str_len = strlen(furi_str);
-    char* str = (char*)malloc(sizeof(char) * str_len);
-
-    memcpy(str, furi_str, str_len);
+    size_t str_len = furi_string_size(temp_str);
+    char* str = malloc(str_len + 1);
+    memcpy(str, furi_string_get_cstr(temp_str), str_len);
+    str[str_len] = '\0';
     furi_string_free(temp_str);
     return str;
 }
