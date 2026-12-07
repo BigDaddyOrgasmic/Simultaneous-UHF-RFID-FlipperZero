@@ -63,6 +63,7 @@ typedef enum {
     UHFReaderViewEpcInfo,
     UHFReaderViewDelete,
     UHFReaderViewAbout,
+    UHFReaderViewAboutInfo,
     UHFReaderViewRead,
     UHFReaderViewSaveInput,
     UHFReaderViewRenameInput,
@@ -162,6 +163,7 @@ typedef struct {
     VariableItem* RegionSelection;
     VariableItem* AntennaSelection;
     Widget* WidgetAbout;
+    Widget* WidgetAboutInfo;
 
     View* ViewRead;
     View* ViewWrite;
