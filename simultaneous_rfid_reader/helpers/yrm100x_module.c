@@ -138,10 +138,13 @@ static bool m100_probe_baudrate(M100Module* module, uint32_t baudrate) {
 bool m100_detect_baudrate(M100Module* module) {
     /* VCC comes up here; give the module time to boot before the first frame. */
     furi_delay_ms(UHF_PROBE_SETTLE_MS);
-    for(size_t pass = 0; pass < UHF_PROBE_PASSES; pass++) {
+    uint32_t started = furi_get_tick();
+    size_t pass = 0;
+    while(furi_get_tick() - started < UHF_PROBE_TIMEOUT_MS) {
         for(size_t i = 0; i < uhf_probe_rate_count(); i++) {
             if(m100_probe_baudrate(module, uhf_probe_rate_at(pass, i))) return true;
         }
+        pass++;
     }
     uhf_uart_set_baudrate(module->uart, DEFAULT_BAUDRATE);
     return false;
