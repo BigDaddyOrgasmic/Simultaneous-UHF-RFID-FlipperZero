@@ -135,7 +135,7 @@ static bool m100_probe_baudrate(M100Module* module, uint32_t baudrate) {
 }
 
 bool m100_detect_baudrate(M100Module* module) {
-    static const uint32_t rates[] = {115200, 19200, 9600};
+    static const uint32_t rates[] = {115200, 19200, 9600, 384000};
     for(size_t i = 0; i < COUNT_OF(rates); i++) {
         if(m100_probe_baudrate(module, rates[i])) return true;
     }
