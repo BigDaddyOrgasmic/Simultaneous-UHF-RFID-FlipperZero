@@ -70,6 +70,8 @@ void main_menu_alloc(UHFReaderApp* App) {
 static UHFReaderApp* uhf_reader_app_alloc() {
     //Allocating storage for the saved_epcs and index file
     UHFReaderApp* App = (UHFReaderApp*)malloc(sizeof(UHFReaderApp));
+    App->UartHelper = NULL;
+    App->YRM100XWorker = NULL;
     Storage* Storage = furi_record_open(RECORD_STORAGE);
     FlipperFormat* File = flipper_format_file_alloc(Storage);
     FlipperFormat* IndexFile = flipper_format_file_alloc(Storage);
@@ -125,6 +127,12 @@ static UHFReaderApp* uhf_reader_app_alloc() {
     uart_helper_set_baud_rate(App->UartHelper, DEVICE_BAUDRATE);
     uart_helper_set_delimiter(App->UartHelper, LINE_DELIMITER, INCLUDE_LINE_DELIMITER);
     uart_helper_set_callback(App->UartHelper, uart_demo_process_line, App);
+
+    if(App->UHFModuleType == YRM100X_MODULE) {
+        uart_helper_free(App->UartHelper);
+        App->UartHelper = NULL;
+        yrm100_worker_alloc(App);
+    }
     
     return App;
 }
@@ -144,16 +152,10 @@ static void uhf_reader_app_free(UHFReaderApp* App) {
     furi_record_close(RECORD_GUI);
     
     //Freeing the UART helper
-    if(App->UHFModuleType != YRM100X_MODULE){
+    if(App->UHFModuleType == YRM100X_MODULE) {
+        yrm100_worker_free(App);
+    } else if(App->UartHelper != NULL) {
         uart_helper_free(App->UartHelper);
-    }
-    else{
-        //Free Tag Wrapper
-        uhf_tag_wrapper_free(App->YRM100XWorker->uhf_tag_wrapper);
-
-        //Freeing yrm100x worker 
-        uhf_worker_stop(App->YRM100XWorker);
-        uhf_worker_free(App->YRM100XWorker);
     }
     
     

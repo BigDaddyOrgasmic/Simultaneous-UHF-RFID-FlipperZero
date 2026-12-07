@@ -25,6 +25,10 @@ void view_config_alloc(UHFReaderApp* App);
 
 void view_config_free(UHFReaderApp* App);
 
+void yrm100_worker_alloc(UHFReaderApp* App);
+
+void yrm100_worker_free(UHFReaderApp* App);
+
 void power_menu_alloc(UHFReaderApp* App);
 
 void ap_menu_alloc(UHFReaderApp* App);

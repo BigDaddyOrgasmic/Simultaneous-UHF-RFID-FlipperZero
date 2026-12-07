@@ -589,15 +589,22 @@ bool m100_set_working_region(M100Module* module, WorkingRegion region) {
 }
 
 bool m100_set_transmitting_power(M100Module* module, uint16_t power) {
+    uint16_t raw = M100_POWER_RAW(power);
     size_t length = CMD_SET_TRANSMITTING_POWER.length;
     uint8_t cmd[length];
     memcpy(cmd, CMD_SET_TRANSMITTING_POWER.cmd, length);
-    cmd[5] = (power >> 8) & 0xFF;
-    cmd[6] = power & 0xFF;
+    cmd[5] = (raw >> 8) & 0xFF;
+    cmd[6] = raw & 0xFF;
     cmd[length - 2] = checksum(cmd + 1, length - 3);
     setup_and_send_rx(module, cmd, length);
     module->transmitting_power = power;
     return true;
+}
+
+void m100_apply_defaults(M100Module* module) {
+    m100_set_baudrate(module, DEFAULT_BAUDRATE);
+    m100_set_working_region(module, DEFAULT_WORKING_REGION);
+    m100_set_transmitting_power(module, DEFAULT_TRANSMITTING_POWER);
 }
 
 bool m100_set_freq_hopping(M100Module* module, bool hopping) {

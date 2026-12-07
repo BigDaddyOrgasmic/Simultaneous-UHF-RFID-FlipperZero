@@ -44,6 +44,21 @@ uint32_t uhf_reader_navigation_config_submenu_callback(void* context) {
     return UHFReaderViewSubmenu;
 }
 
+void yrm100_worker_alloc(UHFReaderApp* App) {
+    UHFWorker* worker = uhf_worker_alloc();
+    worker->uhf_tag_wrapper = uhf_tag_wrapper_alloc();
+    m100_disable_write_mask(worker->module, WRITE_EPC);
+    App->YRM100XWorker = worker;
+}
+
+void yrm100_worker_free(UHFReaderApp* App) {
+    if(App->YRM100XWorker == NULL) return;
+    uhf_tag_wrapper_free(App->YRM100XWorker->uhf_tag_wrapper);
+    uhf_worker_stop(App->YRM100XWorker);
+    uhf_worker_free(App->YRM100XWorker);
+    App->YRM100XWorker = NULL;
+}
+
 /**
  * @brief      Allocates the configuration menu
  * @details    This function allocates all views and variables related to the configuration menu.
@@ -67,7 +82,7 @@ void view_config_alloc(UHFReaderApp* App) {
     App->Setting1ConfigLabel = "Connection";
     App->Setting2ConfigLabel = "Power Level";
     App->Setting2EntryText = "Enter Value In Range 0-2700";
-    App->Setting2DefaultValue = "1500";
+    App->Setting2DefaultValue = "12";
     App->Setting3Values[0] = 1;
     App->Setting3Values[1] = 2;
     App->Setting3Names[0] = "Internal";
@@ -92,7 +107,7 @@ void view_config_alloc(UHFReaderApp* App) {
     App->SettingModuleNames[1] = "YRM100";
     App->SettingModuleNames[2] = "M7e";
     App->SettingModuleConfigLabel = "UHF Module";
-    App->UHFModuleType = M6E_NANO_MODULE;
+    App->UHFModuleType = YRM100X_MODULE;
     
     App->SettingSavingValues[0] = 1;
     App->SettingSavingValues[1] = 2;
@@ -113,7 +128,7 @@ void view_config_alloc(UHFReaderApp* App) {
     App->SettingRegionNames[3] = "China 800";
     App->SettingRegionNames[4] = "China 900";
     App->SettingRegionConfigLabel = "Region";
-    App->UHFRegionType = USA_REGION;
+    App->UHFRegionType = CHINA_900_REGION;
 
     //Setting the config menu labels for the default read access password
     App->ReadAccessPasswordLabel = strdup("Default AP");
@@ -142,7 +157,7 @@ void view_config_alloc(UHFReaderApp* App) {
         App);
 
     //Default index for the module selection option
-    App->SettingModuleIndex = 0;
+    App->SettingModuleIndex = 1;
     variable_item_set_current_value_index(App->ModuleSelectionItem, App->SettingModuleIndex);
     variable_item_set_current_value_text(
         App->ModuleSelectionItem, App->SettingModuleNames[App->SettingModuleIndex]);
@@ -173,7 +188,7 @@ void view_config_alloc(UHFReaderApp* App) {
         App);
     
     //Default index for the baud selection option
-    App->SettingBaudIndex = 2;
+    App->SettingBaudIndex = 1;
     variable_item_set_current_value_index(App->BaudSelection, App->SettingBaudIndex);
     variable_item_set_current_value_text(App->BaudSelection, "LOCKED");
 
@@ -186,7 +201,7 @@ void view_config_alloc(UHFReaderApp* App) {
         App);
 
     //Default index for the baud selection option
-    App->SettingRegionIndex = 0;
+    App->SettingRegionIndex = 4;
     variable_item_set_current_value_index(App->RegionSelection, App->SettingRegionIndex);
     variable_item_set_current_value_text(App->RegionSelection, "LOCKED");
     //Default access password input for reading and writing to the tag, or locking
@@ -242,6 +257,14 @@ uint32_t uhf_reader_navigation_configure_callback(void* context) {
     return UHFReaderViewConfigure;
 }
 
+static void yrm100_apply_settings(UHFReaderApp* App) {
+    if(App->YRM100XWorker == NULL) return;
+    uint16_t power = (uint16_t)atoi(furi_string_get_cstr(App->Setting2PowerStr));
+    m100_set_baudrate(App->YRM100XWorker->module, App->UHFBaudRate);
+    m100_set_working_region(App->YRM100XWorker->module, WORKING_REGIONS[App->SettingRegionIndex]);
+    m100_set_transmitting_power(App->YRM100XWorker->module, power);
+}
+
 /**
  * @brief      Handles the connection setting
  * @details    Attempts to connect/disconnect from the reader.
@@ -265,11 +288,13 @@ void uhf_reader_setting_1_change(VariableItem* Item) {
             App->item_locks[i].locked = false;
         }
 
+        if(App->UHFModuleType == YRM100X_MODULE) yrm100_apply_settings(App);
+
         // Update UI for all items to show unlocked state
         
         //Default index for the baud selection option
-        App->SettingBaudIndex = 2;
-        App->SettingRegionIndex = 0;
+        App->SettingBaudIndex = 1;
+        App->SettingRegionIndex = 4;
         App->Setting3Index = 0;
         variable_item_set_current_value_index(App->RegionSelection, App->SettingRegionIndex);
         variable_item_set_current_value_index(App->BaudSelection, App->SettingBaudIndex);
@@ -368,7 +393,8 @@ void uhf_reader_setting_2_text_updated(void* context) {
                     furi_string_set(Model->Setting2Power, App->TempBuffer);
 
                     //Send the power value to the YRM100X
-                    if(m100_set_transmitting_power(App->YRM100XWorker->module, power_value)) {
+                    if(m100_set_transmitting_power(
+                           App->YRM100XWorker->module, power_value)) {
                         //Update the power value in the configuration screen
                         variable_item_set_current_value_text(
                             App->Setting2Item, furi_string_get_cstr(Model->Setting2Power));
@@ -459,11 +485,12 @@ void uhf_reader_setting_3_change(VariableItem* Item) {
         show_locked_notification(App);
         return;
     }
-    if(Index == 1) {
-        uart_helper_send(App->UartHelper, "External\n", 9);
-        //TODO: ADD SUPPORT FOR DIFFERENT ANTENNA TYPES AFTER HARDWARE DEVELOPED!
-    } else {
-        uart_helper_send(App->UartHelper, "Internal\n", 9);
+    if(App->UHFModuleType != YRM100X_MODULE) {
+        if(Index == 1) {
+            uart_helper_send(App->UartHelper, "External\n", 9);
+        } else {
+            uart_helper_send(App->UartHelper, "Internal\n", 9);
+        }
     }
 
     //TODO: WAIT FOR ACK AND THEN SET TEXT VALUE
@@ -494,49 +521,32 @@ void uhf_reader_module_setting_change(VariableItem* Item) {
     if(Index == 1) {
         //Mark the YRM100X as being used
         App->UHFModuleType = YRM100X_MODULE;
-
-        //Free regular uart worker
-        uart_helper_free(App->UartHelper);
-
-        //Create a UART worker for the YRM100X module
-        App->YRM100XWorker = uhf_worker_alloc();
-        UHFTagWrapper* WorkerTagWrapper = uhf_tag_wrapper_alloc();
-        App->YRM100XWorker->uhf_tag_wrapper = WorkerTagWrapper;
-        m100_disable_write_mask(App->YRM100XWorker->module, WRITE_EPC);
-
-    } else if(Index == 2) {
-        //Freeing the YRM100X uart helper
-        if(App->UHFModuleType == YRM100X_MODULE) {
-            //Free Tag Wrapper
-            uhf_tag_wrapper_free(App->YRM100XWorker->uhf_tag_wrapper);
-
-            //Freeing yrm100x worker
-            uhf_worker_stop(App->YRM100XWorker);
-            uhf_worker_free(App->YRM100XWorker);
+        if(App->UartHelper != NULL) {
+            uart_helper_free(App->UartHelper);
+            App->UartHelper = NULL;
         }
-        //Mark the M7E as being used
-        App->UartHelper = uart_helper_alloc();
-        uart_helper_set_delimiter(App->UartHelper, LINE_DELIMITER, INCLUDE_LINE_DELIMITER);
-        uart_helper_set_callback(App->UartHelper, uart_demo_process_line, App);
-        App->UHFModuleType = M7E_HECTO_MODULE;
+        yrm100_worker_alloc(App);
+        App->Setting2DefaultValue = "12";
+        furi_string_set(App->Setting2PowerStr, "12");
+        variable_item_set_current_value_text(
+            App->Setting2Item, furi_string_get_cstr(App->Setting2PowerStr));
     } else {
-        //Freeing the YRM100X uart helper
-        if(App->UHFModuleType == YRM100X_MODULE) {
-            //Free Tag Wrapper
-            uhf_tag_wrapper_free(App->YRM100XWorker->uhf_tag_wrapper);
-
-            //Freeing yrm100x worker
-            uhf_worker_stop(App->YRM100XWorker);
-            uhf_worker_free(App->YRM100XWorker);
-        }
-
-        //Mark the M6E as being used
+        yrm100_worker_free(App);
         App->UartHelper = uart_helper_alloc();
         uart_helper_set_delimiter(App->UartHelper, LINE_DELIMITER, INCLUDE_LINE_DELIMITER);
         uart_helper_set_callback(App->UartHelper, uart_demo_process_line, App);
-        App->UHFModuleType = M6E_NANO_MODULE;
+        App->Setting2DefaultValue = "1500";
+        furi_string_set(App->Setting2PowerStr, "1500");
+        variable_item_set_current_value_text(
+            App->Setting2Item, furi_string_get_cstr(App->Setting2PowerStr));
+        if(Index == 2) {
+            App->UHFModuleType = M7E_HECTO_MODULE;
+        } else {
+            App->UHFModuleType = M6E_NANO_MODULE;
+        }
     }
 }
+
 /**
  * @brief      Handles the App save settings
  * @details    This function toggles the saving mode after a write operation.
@@ -585,7 +595,7 @@ void uhf_reader_baud_setting_change(VariableItem* Item) {
     //Setting the baudrate for each module
     if(App->UHFModuleType == YRM100X_MODULE && App->ReaderConnected) {
         m100_set_baudrate(App->YRM100XWorker->module, App->UHFBaudRate);
-    } else {
+    } else if(App->UHFModuleType != YRM100X_MODULE) {
         uart_helper_set_baud_rate(App->UartHelper, App->UHFBaudRate);
     }
 }

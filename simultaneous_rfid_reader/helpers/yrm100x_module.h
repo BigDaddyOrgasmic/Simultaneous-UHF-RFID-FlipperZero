@@ -17,9 +17,9 @@
 
 #define FRAME_START 0xBB
 #define FRAME_END 0x7E
-#define DEFAULT_BAUDRATE BAUD_RATES[BAUD_RATES_COUNT - 1]
-#define DEFAULT_TRANSMITTING_POWER POWER_DBM[POWER_DBM_COUNT - 1]
-#define DEFAULT_WORKING_REGION WR_US
+#define DEFAULT_BAUDRATE           BAUD_RATES[BAUD_RATES_COUNT - 1] // 115200
+#define DEFAULT_TRANSMITTING_POWER POWER_DBM[0] // 12 dBm
+#define DEFAULT_WORKING_REGION     WR_CHINA_900 // CN1
 
 
 
@@ -76,6 +76,8 @@ bool m100_set_working_region(M100Module* module, WorkingRegion region);
 bool m100_set_transmitting_power(M100Module* module, uint16_t power);
 bool m100_set_freq_hopping(M100Module* module, bool hopping);
 bool m100_set_power(M100Module* module, uint8_t* power);
+
+void m100_apply_defaults(M100Module* module);
 
 // gen2 cmds
 M100ResponseType m100_single_poll(M100Module* module, UHFTag* uhf_tag);
