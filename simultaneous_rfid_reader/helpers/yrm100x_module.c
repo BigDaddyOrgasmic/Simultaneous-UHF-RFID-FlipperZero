@@ -1,6 +1,7 @@
 #include "yrm100x_module.h"
 #include "yrm100x_module_cmd.h"
 #include "saved_epc_functions.h"
+#include "uhf_frame.h"
 
 /**
  * File that handles the YRM100 module
@@ -23,20 +24,24 @@ static M100ResponseType setup_and_send_rx(M100Module* module, uint8_t* cmd, size
     }
     // reset tick
     uhf_uart_tick_reset(uart);
-    // Validation Checks
+    // Validation checks
     uint8_t* data = uhf_buffer_get_data(buffer);
     size_t length = uhf_buffer_get_size(buffer);
-    // check if size > 0
     if(!length) return M100EmptyResponse;
-    // check if data is valid
-    if(data[0] != FRAME_START || data[length - 1] != FRAME_END) return M100ValidationFail;
-    // check if checksum is correct
+    const uint8_t* payload = NULL;
+    size_t payload_length = 0;
+    if(!uhf_frame_payload(data, length, &payload, &payload_length)) return M100ValidationFail;
     if(checksum(data + 1, length - 3) != data[length - 2]) return M100ChecksumFail;
     return M100SuccessResponse;
 }
 
 M100ModuleInfo* m100_module_info_alloc() {
     M100ModuleInfo* module_info = (M100ModuleInfo*)malloc(sizeof(M100ModuleInfo));
+    if(module_info) {
+        module_info->hw_version = NULL;
+        module_info->sw_version = NULL;
+        module_info->manufacturer = NULL;
+    }
     return module_info;
 }
 
@@ -92,24 +97,21 @@ uint16_t crc16_genibus(const uint8_t* data, size_t length) {
 }
 
 char* _m100_info_helper(M100Module* module, char** info) {
-    if(!uhf_buffer_get_size(module->uart->buffer)) return NULL;
-    uint8_t* data = uhf_buffer_get_data(module->uart->buffer);
-    uint16_t payload_len = data[3];
-    payload_len = (payload_len << 8) + data[4];
-    FuriString* temp_str = furi_string_alloc();
-    for(int i = 0; i < payload_len; i++) {
-        furi_string_cat_printf(temp_str, "%c", data[6 + i]);
+    Buffer* buffer = module->uart->buffer;
+    const uint8_t* payload = NULL;
+    size_t payload_len = 0;
+    if(!uhf_frame_payload(
+           uhf_buffer_get_data(buffer), uhf_buffer_get_size(buffer), &payload, &payload_len)) {
+        return NULL;
     }
-    if(*info == NULL) {
-        *info = (char*)malloc(sizeof(char) * payload_len);
-    } else {
-        for(size_t i = 0; i < strlen(*info); i++) {
-            (*info)[i] = 0;
-        }
-    }
-    memcpy(*info, furi_string_get_cstr(temp_str), payload_len);
-    furi_string_free(temp_str);
-    return *info;
+    if(payload_len == 0) return NULL; // malloc(0) was the crash
+    char* fresh = malloc(payload_len + 1);
+    if(fresh == NULL) return NULL;
+    memcpy(fresh, payload, payload_len);
+    fresh[payload_len] = '\0';
+    free(*info); // always reallocate: a longer reply used to overflow the old buffer
+    *info = fresh;
+    return fresh;
 }
 
 char* m100_get_hardware_version(M100Module* module) {
@@ -130,12 +132,15 @@ M100ResponseType m100_single_poll(M100Module* module, UHFTag* uhf_tag) {
         setup_and_send_rx(module, (uint8_t*)&CMD_SINGLE_POLLING.cmd[0], CMD_SINGLE_POLLING.length);
     if(rp_type != M100SuccessResponse) return rp_type;
     uint8_t* data = uhf_buffer_get_data(module->uart->buffer);
+    size_t frame_length = uhf_buffer_get_size(module->uart->buffer);
+    if(frame_length < 12) return M100ValidationFail; // shortest poll reply
     uint16_t pc = data[6];
     uint16_t crc = 0;
     // mask out epc length from protocol control
     size_t epc_len = pc;
     epc_len >>= 3;
     epc_len *= 2;
+    if(8 + epc_len + 4 > frame_length) return M100ValidationFail;
     // get protocol control
     pc <<= 8;
     pc += data[7];
