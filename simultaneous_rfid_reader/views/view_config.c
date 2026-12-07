@@ -288,8 +288,6 @@ void uhf_reader_setting_1_change(VariableItem* Item) {
             App->item_locks[i].locked = false;
         }
 
-        if(App->UHFModuleType == YRM100X_MODULE) yrm100_apply_settings(App);
-
         // Update UI for all items to show unlocked state
         
         //Default index for the baud selection option
@@ -316,6 +314,8 @@ void uhf_reader_setting_1_change(VariableItem* Item) {
             App->VariableItemListConfig, uhf_reader_setting_item_clicked, App);
         
         variable_item_set_current_value_text(App->AntennaSelection, App->Setting3Names[App->Setting3Index]); 
+
+        if(App->UHFModuleType == YRM100X_MODULE) yrm100_apply_settings(App);
        
 
     } else {
