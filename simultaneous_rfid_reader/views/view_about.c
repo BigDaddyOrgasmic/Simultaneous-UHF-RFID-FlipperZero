@@ -60,12 +60,12 @@ static void about_render_info(UHFReaderApp* App) {
         12,
         128,
         38,
-        "\e*Flipper        Module pin\n"
-        "GPIO 9  3V3 -> EN   2\n"
-        "GPIO 13 TX  -> RXD  3\n"
-        "GPIO 14 RX  <- TXD  4\n"
-        "GND 8/11/18 -> GND  1\n"
-        "pin 1  5V   -> VCC  5\n"
+        "\e*Flipper        Module pad\n"
+        "pin 1  5V   -> VCC  5 blue\n"
+        "pin 8  GND  -> GND  1 red\n"
+        "pin 9  3V3  -> EN   2 black\n"
+        "pin 13 TX   -> RXD  3 yellow\n"
+        "pin 14 RX   <- TXD  4 green\n"
         "EN must be over 1.5V.\n"
         "10k from EN to 3V3 is a\n"
         "safe pull-up.\n"

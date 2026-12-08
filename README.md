@@ -94,6 +94,20 @@ Also, you need the Flipper Zero which is available from [Flipper Devices](https:
 
 ## YRM100 Wiring
 
+Verified on 2026-12-07, bought harness, module socket labels the wire colours
+(red, black, yellow, green, blue) under the plug:
+
+| Flipper | Module pad | Wire |
+| --- | --- | --- |
+| pin 1  5V | VCC, pad 5 | blue |
+| pin 8  GND | GND, pad 1 | red |
+| pin 9  3V3 | EN, pad 2 | black |
+| pin 13 TX | RXD, pad 3 | yellow |
+| pin 14 RX | TXD, pad 4 | green |
+
+The stock harness is mirrored (blue, green, yellow, black, red). Match the socket labels.
+5V powers the module, 3V3 only pulls EN high.
+
 ![YRM100 Pinout](images/yrm100-pinout.png)
 
 1. To connect the YRM100 to the FLipperZero, just follow the schematic above. Then the module should be ready to commuicate over UART!
